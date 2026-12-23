@@ -24,6 +24,11 @@ standard library:
 * `NonMaxU128`
 * `NonMaxUsize`
 
+When the target supports the corresponding atomic width, nonmax also provides
+`AtomicNonMax*` and `AtomicOptionNonMax*` types. These expose atomic
+load/store/swap/compare-exchange/update operations while keeping values within
+the non-max domain.
+
 ### Example
 
 ```rust
@@ -39,6 +44,17 @@ assert_eq!(std::mem::size_of_val(&signed), 2);
 
 let oops = NonMaxU8::new(255);
 assert_eq!(oops, None);
+
+use nonmax::{AtomicNonMaxU8, AtomicOptionNonMaxU8};
+use core::sync::atomic::Ordering;
+
+let atomic = AtomicNonMaxU8::new(NonMaxU8::ZERO);
+atomic.store(NonMaxU8::ONE, Ordering::Relaxed);
+assert_eq!(atomic.load(Ordering::Relaxed), NonMaxU8::ONE);
+
+let optional = AtomicOptionNonMaxU8::new(None);
+optional.store(Some(NonMaxU8::ONE), Ordering::Relaxed);
+assert_eq!(optional.load(Ordering::Relaxed), Some(NonMaxU8::ONE));
 ```
 
 ### Features

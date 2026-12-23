@@ -580,3 +580,6 @@ mod ops {
         }
     }
 }
+
+mod atomic;
+pub use atomic::*;
